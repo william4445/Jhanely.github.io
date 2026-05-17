@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Jhanely ✦</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Great+Vibes&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root {
+  --black: #080509;
+  --deep: #0E0812;
+  --panel: rgba(255,255,255,0.04);
+  --border: rgba(255,255,255,0.08);
+  --gold: #C8A96E;
+  --gold-light: #F0D090;
+  --gold-glow: rgba(200,169,110,0.28);
+  --rose: #C85070;
+  --rose-soft: #E8899A;
+  --rose-glow: rgba(200,80,112,0.2);
+  --cream: #F8F2E8;
+  --violet: #6B4E8C;
+  --violet-soft: #9A7EC8;
+  --teal: #3ABFAE;
+  --white: #F5EEF8;
+  --muted: rgba(245,238,248,0.45);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Cormorant Garamond', serif;
+  background: var(--black);
+  color: var(--white);
+  overflow-x: hidden;
+  min-height: 100vh;
+  cursor: default;
+}
+
+/* ── FONDO CANVAS ── */
+#bgCanvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ── NEBULA ── */
+.nebula {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.nb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(160px);
+  animation: nbPulse ease-in-out infinite;
+}
+.nb1 { width:900px;height:900px;background:radial-gradient(circle,rgba(107,78,140,0.2) 0%,transparent 70%);top:-300px;right:-200px;animation-duration:24s;animation-delay:0s; }
+.nb2 { width:700px;height:700px;background:radial-gradient(circle,rgba(200,80,112,0.14) 0%,transparent 70%);bottom:-150px;left:-150px;animation-duration:30s;animation-delay:-11s; }
+.nb3 { width:500px;height:500px;background:radial-gradient(circle,rgba(58,191,174,0.09) 0%,transparent 70%);top:35%;left:25%;animation-duration:20s;animation-delay:-7s; }
+.nb4 { width:450px;height:450px;background:radial-gradient(circle,rgba(200,169,110,0.12) 0%,transparent 70%);top:15%;left:5%;animation-duration:26s;animation-delay:-15s; }
+@keyframes nbPulse {
+  0%,100% { opacity:0; transform:scale(1) translate(0,0); }
+  20% { opacity:1; }
+  50% { opacity:0.75; transform:scale(1.1) translate(25px,-18px); }
+  80% { opacity:0.9; }
+}
+
+/* ── GRAIN OVERLAY ── */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-size: 180px;
+}
+
+/* ── PARTICLES ── */
+.particles { position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden; }
+.particle { position:absolute;border-radius:50%;animation:particleRise linear infinite; }
+@keyframes particleRise {
+  0% { transform:translateY(110vh) scale(0); opacity:0; }
+  5% { opacity:1; transform:translateY(100vh) scale(1); }
+  95% { opacity:0.3; }
+  100% { transform:translateY(-10vh) scale(0.2) rotate(720deg); opacity:0; }
+}
+
+/* ── MAIN CONTAINER ── */
+.main { position:relative; z-index:10; min-height:100vh; }
+
+/* ── SECTIONS ── */
+.section {
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  padding:60px 24px;
+  opacity:0;
+  transform:translateY(60px);
+  transition:opacity 1.2s cubic-bezier(0.22,1,0.36,1), transform 1.2s cubic-bezier(0.22,1,0.36,1);
+}
+.section.active { opacity:1; transform:translateY(0); }
+.section.hidden { display:none; }
+
+
+
+/* ── HERO ── */
+.hero-wrap { text-align:center; max-width:780px; position:relative; }
+
+.hero-monogram {
+  width:100px; height:100px;
+  margin: 0 auto 48px;
+  position:relative;
+}
+.hero-monogram svg { width:100%;height:100%; }
+
+.hero-eyebrow {
+  font-family:'Playfair Display', serif;
+  font-size:0.65rem;
+  letter-spacing:12px;
+  text-transform:uppercase;
+  color: var(--gold);
+  margin-bottom:28px;
+  opacity:0;
+  animation:fadeUpIn 0.9s ease forwards 0.5s;
+}
+.hero-name {
+  font-family:'Playfair Display', serif;
+  font-size: clamp(5rem,17vw,10rem);
+  font-weight:900;
+  font-style:italic;
+  line-height:0.88;
+  letter-spacing:-4px;
+  background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 35%, var(--rose-soft) 65%, var(--violet-soft) 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  margin-bottom:32px;
+  opacity:0;
+  animation:fadeUpIn 1.1s ease forwards 0.7s;
+  filter: drop-shadow(0 0 50px rgba(200,169,110,0.25));
+}
+.hero-rule {
+  display:flex; align-items:center; justify-content:center; gap:18px;
+  margin-bottom:32px;
+  opacity:0;
+  animation:fadeUpIn 0.9s ease forwards 0.9s;
+}
+.rule-line { height:1px; width:90px; }
+.rule-l { background:linear-gradient(90deg,transparent,var(--gold)); }
+.rule-r { background:linear-gradient(90deg,var(--gold),transparent); }
+.rule-gem { width:9px;height:9px;background:var(--gold);transform:rotate(45deg);box-shadow:0 0 12px var(--gold-glow); }
+.hero-sub {
+  font-family:'Great Vibes', cursive;
+  font-size: clamp(1.8rem,5.5vw,2.8rem);
+  color: var(--rose-soft);
+  margin-bottom:64px;
+  opacity:0;
+  animation:fadeUpIn 0.9s ease forwards 1.1s;
+}
+@keyframes fadeUpIn {
+  from { opacity:0; transform:translateY(32px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+/* ── CTA ── */
+.cta-btn {
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  gap:16px;
+  padding:20px 56px;
+  background:transparent;
+  border:1px solid var(--gold);
+  border-radius:2px;
+  font-family:'Playfair Display', serif;
+  font-size:0.75rem;
+  font-weight:700;
+  letter-spacing:5px;
+  text-transform:uppercase;
+  color:var(--gold);
+  cursor:pointer;
+  overflow:hidden;
+  transition:all 0.45s ease;
+  box-shadow:0 0 40px var(--gold-glow), inset 0 0 40px rgba(200,169,110,0.02);
+}
+.cta-btn::before {
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--gold),var(--rose));
+  opacity:0;transition:opacity 0.45s ease;
+}
+.cta-btn:hover::before { opacity:1; }
+.cta-btn:hover { color:var(--black); box-shadow:0 0 60px rgba(200,169,110,0.6); }
+.cta-btn span, .cta-btn svg { position:relative;z-index:1; }
+.cta-btn svg { width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;transition:transform 0.4s ease; }
+.cta-btn:hover svg { transform:translateX(6px); }
+
+/* ── CORNER DECO ── */
+.cdeco { position:absolute; width:52px;height:52px; border-color:rgba(200,169,110,0.25);border-style:solid; }
+.cdeco.tl { top:18px;left:18px; border-width:2px 0 0 2px; }
+.cdeco.tr { top:18px;right:18px; border-width:2px 2px 0 0; }
+.cdeco.bl { bottom:18px;left:18px; border-width:0 0 2px 2px; }
+.cdeco.br { bottom:18px;right:18px; border-width:0 2px 2px 0; }
+
+/* ── DARK CARD ── */
+.dark-card {
+  background: var(--panel);
+  border:1px solid var(--border);
+  border-radius:2px;
+  padding:56px 52px;
+  max-width:640px;
+  width:100%;
+  text-align:center;
+  position:relative;
+  backdrop-filter:blur(24px);
+  box-shadow:0 50px 120px rgba(0,0,0,0.55), inset 0 0 80px rgba(200,169,110,0.015);
+}
+.dark-card::before {
+  content:'';position:absolute;top:0;left:15%;right:15%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.dark-card::after {
+  content:'';position:absolute;bottom:0;left:15%;right:15%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.card-gem {
+  position:absolute;
+  width:9px;height:9px;
+  background:var(--gold);
+  transform:rotate(45deg);
+  box-shadow:0 0 10px var(--gold-glow);
+}
+.card-gem.tl { top:-4px;left:25%; }
+.card-gem.tr { top:-4px;right:25%; }
+.card-gem.bl { bottom:-4px;left:25%; }
+.card-gem.br { bottom:-4px;right:25%; }
+
+.sec-rune {
+  font-family:'Playfair Display', serif;
+  font-size:0.58rem;
+  letter-spacing:9px;
+  color:var(--gold);
+  text-transform:uppercase;
+  margin-bottom:36px;
+  opacity:0.7;
+}
+.msg-text {
+  font-family:'Cormorant Garamond', serif;
+  font-size:clamp(1.2rem,3vw,1.6rem);
+  font-weight:300;
+  line-height:2;
+  color:rgba(245,238,248,0.82);
+  margin-bottom:32px;
+  font-style:italic;
+}
+.msg-text em { font-style:normal;color:var(--gold-light);font-weight:500; }
+.msg-sig {
+  font-family:'Great Vibes', cursive;
+  font-size:2.2rem;
+  color:var(--rose-soft);
+}
+
+/* ── FLOWERS ── */
+.flower-scene {
+  display:flex;justify-content:center;align-items:flex-end;gap:12px;
+  margin:0 0 56px;position:relative;
+}
+.flower-scene::after {
+  content:'';position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);
+  width:220px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.gtulip { transform-origin:bottom center; animation:sway ease-in-out infinite; filter:drop-shadow(0 0 14px rgba(200,169,110,0.2)); }
+@keyframes sway {
+  0%,100% { transform:rotate(-5deg); }
+  50% { transform:rotate(5deg); }
+}
+.gtulip:nth-child(1) { animation-duration:3.5s;animation-delay:0s; }
+.gtulip:nth-child(2) { animation-duration:4.2s;animation-delay:-0.8s; }
+.gtulip:nth-child(3) { animation-duration:3.9s;animation-delay:-1.5s; }
+.gtulip:nth-child(4) { animation-duration:4.4s;animation-delay:-2.2s; }
+.gtulip:nth-child(5) { animation-duration:4s;animation-delay:-3s; }
+
+/* ── QUOTE ── */
+.quote-wrap { max-width:600px;width:100%;text-align:center;position:relative; }
+.giant-q {
+  font-family:'Playfair Display', serif;
+  font-size:8rem;
+  color:var(--gold);
+  opacity:0.07;
+  line-height:0.4;
+  position:absolute;
+  top:-10px;left:0;
+}
+.quote-body {
+  font-family:'Cormorant Garamond', serif;
+  font-size:clamp(1.5rem,4vw,2rem);
+  font-style:italic;
+  font-weight:300;
+  line-height:1.9;
+  color:var(--white);
+  position:relative;z-index:1;
+  padding:0 24px;
+}
+.quote-body em { font-style:normal;color:var(--rose-soft); }
+.quote-attr {
+  margin-top:36px;
+  font-family:'Playfair Display', serif;
+  font-size:0.6rem;
+  letter-spacing:9px;
+  text-transform:uppercase;
+  color:var(--gold);
+  opacity:0.6;
+}
+
+/* ── ENVELOPE ── */
+.env-title {
+  font-family:'Playfair Display', serif;
+  font-size:clamp(1.7rem,5vw,2.5rem);
+  font-weight:700;
+  letter-spacing:1px;
+  margin-bottom:14px;
+  background:linear-gradient(135deg,var(--gold-light),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.env-sub {
+  font-family:'Cormorant Garamond', serif;
+  font-size:1.15rem;
+  font-style:italic;
+  color:var(--muted);
+  margin-bottom:60px;
+}
+.env-container {
+  perspective:1600px;
+  cursor:pointer;
+  display:inline-block;
+  margin-bottom:28px;
+}
+.env-3d {
+  position:relative;
+  width:360px;height:240px;
+  transform-style:preserve-3d;
+  transition:transform 0.6s cubic-bezier(0.34,1.56,0.64,1);
+}
+.env-container:hover .env-3d { transform:scale(1.04) rotateX(-5deg); }
+.env-body {
+  position:absolute;width:100%;height:100%;
+  background:linear-gradient(155deg,#1e0f35 0%,#0f0820 100%);
+  border-radius:3px;
+  border:1px solid rgba(200,169,110,0.35);
+  box-shadow:0 35px 90px rgba(0,0,0,0.7), 0 0 50px var(--gold-glow);
+}
+.env-inner {
+  position:absolute;
+  top:18px;left:18px;right:18px;bottom:18px;
+  background:linear-gradient(145deg,rgba(200,169,110,0.06),transparent);
+  border-radius:2px;
+  border:1px solid rgba(200,169,110,0.1);
+}
+.env-flap {
+  position:absolute;top:0;left:0;width:100%;height:120px;
+  background:linear-gradient(180deg,#281650 0%,#1a0f35 100%);
+  clip-path:polygon(0 0,50% 100%,100% 0);
+  transform-origin:top center;
+  transition:transform 0.9s cubic-bezier(0.68,-0.55,0.265,1.55);
+  z-index:3;
+  border-radius:3px 3px 0 0;
+  border-bottom:1px solid rgba(200,169,110,0.2);
+}
+.env-container.open .env-flap { transform:rotateX(180deg); }
+.env-seal {
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:72px;height:72px;
+  background:linear-gradient(145deg,var(--gold),var(--gold-light));
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 35px var(--gold-glow), 0 12px 35px rgba(0,0,0,0.4);
+  z-index:4;
+  transition:all 0.5s ease;
+}
+.env-container.open .env-seal { transform:translate(-50%,-50%) scale(0) rotate(180deg);opacity:0; }
+.env-seal svg { width:32px;height:32px;fill:var(--black); }
+.letter-peek {
+  position:absolute;
+  width:calc(100% - 48px);left:24px;
+  background:linear-gradient(180deg,#FFFDF8 0%,#FFF3E8 100%);
+  border-radius:2px;
+  padding:22px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.35);
+  transform:translateY(100px);
+  transition:transform 1s cubic-bezier(0.68,-0.55,0.265,1.55) 0.4s;
+  z-index:2;
+}
+.env-container.open .letter-peek { transform:translateY(-210px); }
+.letter-peek-title {
+  font-family:'Great Vibes', cursive;
+  font-size:1.5rem;
+  color:var(--rose);
+  text-align:center;
+}
+.env-hint {
+  font-family:'Cormorant Garamond', serif;
+  font-size:1.05rem;
+  font-style:italic;
+  color:var(--muted);
+  margin-top:36px;
+  animation:hintFloat 2.2s ease-in-out infinite;
+}
+@keyframes hintFloat {
+  0%,100% { opacity:0.55;transform:translateY(0); }
+  50% { opacity:1;transform:translateY(-7px); }
+}
+
+/* ── LETTER ── */
+.letter-wrap { max-width:720px;width:100%; }
+.letter-head {
+  font-family:'Playfair Display', serif;
+  font-size:clamp(1.9rem,5vw,2.6rem);
+  font-weight:700;
+  font-style:italic;
+  text-align:center;
+  margin-bottom:44px;
+  background:linear-gradient(135deg,var(--gold-light),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.letter-paper {
+  background:linear-gradient(165deg,#FFFDF9 0%,#FFF6EC 100%);
+  border-radius:3px;
+  padding:60px 56px;
+  box-shadow:0 50px 120px rgba(0,0,0,0.55), 0 0 0 1px rgba(200,169,110,0.25);
+  position:relative;overflow:hidden;
+  color:#2A1F1A;text-align:left;
+}
+.letter-paper::before {
+  content:'';position:absolute;top:0;left:0;right:0;height:5px;
+  background:linear-gradient(90deg,var(--violet),var(--rose),var(--gold),var(--teal),var(--gold),var(--rose),var(--violet));
+}
+.letter-lines {
+  position:absolute;inset:0;
+  background:repeating-linear-gradient(
+    transparent, transparent 35px,
+    rgba(200,169,110,0.12) 35px,rgba(200,169,110,0.12) 36px
+  );
+  pointer-events:none;top:60px;
+}
+.letter-greet {
+  font-family:'Great Vibes', cursive;
+  font-size:2.8rem;
+  color:var(--rose);
+  margin-bottom:32px;
+  position:relative;z-index:1;
+}
+.letter-body {
+  font-family:'Cormorant Garamond', serif;
+  font-size:1.1rem;
+  font-weight:400;
+  line-height:2.1;
+  color:#2A1F1A;
+  margin-bottom:40px;
+  position:relative;z-index:1;
+}
+.letter-body p { margin-bottom:20px; }
+.letter-body em { color:var(--rose);font-style:normal;font-weight:700; }
+.letter-close {
+  font-family:'Great Vibes', cursive;
+  font-size:1.9rem;
+  color:#5A4040;
+  text-align:right;
+  position:relative;z-index:1;
+}
+.letter-close .lname {
+  display:block;
+  font-size:2.5rem;
+  color:var(--rose);
+}
+
+/* ── NAV BUTTON ── */
+.nav-btn {
+  margin-top:56px;
+  width:64px;height:64px;
+  border-radius:50%;
+  background:transparent;
+  border:1px solid var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;
+  transition:all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  animation:navPulse 2.5s ease-in-out infinite;
+  box-shadow:0 0 25px var(--gold-glow);
+}
+@keyframes navPulse {
+  0%,100% { transform:translateY(0);box-shadow:0 0 25px var(--gold-glow); }
+  50% { transform:translateY(9px);box-shadow:0 0 50px var(--gold-glow); }
+}
+.nav-btn:hover { background:var(--gold);animation:none;transform:scale(1.12);box-shadow:0 0 50px rgba(200,169,110,0.5); }
+.nav-btn:hover svg { stroke:var(--black); }
+.nav-btn svg { width:22px;height:22px;stroke:var(--gold);fill:none;stroke-width:2.5;transition:stroke 0.3s; }
+
+/* ── DOWNLOAD BUTTON ── */
+.dl-btn {
+  margin-top:52px;
+  display:inline-flex;align-items:center;gap:14px;
+  padding:18px 50px;
+  background:linear-gradient(135deg,var(--gold),var(--gold-light));
+  color:var(--black);border:none;border-radius:2px;
+  font-family:'Playfair Display', serif;
+  font-size:0.72rem;font-weight:700;
+  letter-spacing:4px;text-transform:uppercase;
+  cursor:pointer;
+  transition:all 0.4s ease;
+  box-shadow:0 18px 50px rgba(200,169,110,0.35);
+}
+.dl-btn:hover { transform:translateY(-4px);box-shadow:0 28px 70px rgba(200,169,110,0.55); }
+.dl-btn svg { width:19px;height:19px;stroke:var(--black);fill:none;stroke-width:2.5; }
+
+/* ── ANIM ── */
+.anim-it {
+  opacity:0;transform:translateY(44px);
+  transition:opacity 1s cubic-bezier(0.22,1,0.36,1), transform 1s cubic-bezier(0.22,1,0.36,1);
+}
+.anim-it.vis { opacity:1;transform:translateY(0); }
+
+/* ── PROGRESS DOTS ── */
+.progress-dots {
+  position:fixed;right:22px;top:50%;
+  transform:translateY(-50%);z-index:50;
+  display:flex;flex-direction:column;gap:12px;
+}
+.pdot {
+  width:8px;height:8px;
+  border:1px solid rgba(200,169,110,0.4);
+  border-radius:50%;
+  cursor:pointer;
+  transition:all 0.35s ease;
+}
+.pdot.active { background:var(--gold);box-shadow:0 0 12px var(--gold-glow);border-color:var(--gold); }
+.pdot:hover { background:rgba(200,169,110,0.4); }
+
+/* ── RESPONSIVE ── */
+@media (max-width:640px) {
+  .section { padding:48px 16px; }
+  .dark-card, .letter-paper { padding:32px 22px; }
+  .env-3d { width:290px;height:195px; }
+  .progress-dots { display:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation-duration:0.01ms !important;transition-duration:0.01ms !important; }
+}
+
+/* ── PANTALLA DE INICIO ── */
+#startScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+#startScreen.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+#startContent {
+  text-align: center;
+  animation: fadeUpIn 1s ease forwards;
+}
+#startHearts {
+  font-size: 3rem;
+  color: var(--rose-soft);
+  margin-bottom: 16px;
+  animation: heartBeat 1.5s ease-in-out infinite;
+}
+@keyframes heartBeat {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+#startLabel {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.7rem;
+  letter-spacing: 10px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+#startName {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(4rem, 16vw, 8rem);
+  font-weight: 900;
+  font-style: italic;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--rose-soft));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+  margin-bottom: 20px;
+}
+#startSub {
+  font-family: 'Great Vibes', cursive;
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  color: var(--muted);
+  margin-bottom: 48px;
+}
+#startBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 52px;
+  background: linear-gradient(135deg, var(--gold), var(--rose));
+  border: none;
+  border-radius: 100px;
+  font-family: 'Playfair Display', serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 20px 60px rgba(200,80,112,0.4), 0 0 0 1px rgba(200,169,110,0.3);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  animation: btnGlow 2s ease-in-out infinite;
+}
+@keyframes btnGlow {
+  0%,100% { box-shadow: 0 20px 60px rgba(200,80,112,0.4), 0 0 0 1px rgba(200,169,110,0.3); }
+  50% { box-shadow: 0 20px 80px rgba(200,80,112,0.7), 0 0 30px rgba(200,169,110,0.4); }
+}
+#startBtn:hover { transform: scale(1.05); }
+#startBtn svg { width:18px; height:18px; fill:white; }
+</style>
+</head>
+<body>
+
+<div class="nebula">
+  <div class="nb nb1"></div>
+  <div class="nb nb2"></div>
+  <div class="nb nb3"></div>
+  <div class="nb nb4"></div>
+</div>
+<canvas id="bgCanvas"></canvas>
+<div class="grain"></div>
+<div class="particles" id="particles"></div>
+
+<!-- Progress Dots -->
+<div class="progress-dots">
+  <div class="pdot active" onclick="goToSection(0)" title="Inicio"></div>
+  <div class="pdot" onclick="goToSection(1)" title="Flores"></div>
+  <div class="pdot" onclick="goToSection(2)" title="Mensaje"></div>
+  <div class="pdot" onclick="goToSection(3)" title="Para ti"></div>
+  <div class="pdot" onclick="goToSection(4)" title="Carta"></div>
+  <div class="pdot" onclick="goToSection(5)" title="Mi carta"></div>
+</div>
+
+<!-- Hidden audio -->
+<audio id="bgMusic" loop preload="auto">
+  <source src="amor.mp3" type="audio/mpeg">
+</audio>
+
+<!-- PANTALLA DE INICIO: garantiza que la música suene -->
+<div id="startScreen">
+  <div id="startContent">
+    <div id="startHearts">☺️</div>
+    <p id="startLabel">Para</p>
+    <h1 id="startName">Jhanely</h1>
+    <p id="startSub">Toca para abrir tu regalo ✦</p>
+    <button id="startBtn" onclick="beginExperience()">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M5 3l14 9-14 9V3z" fill="currentColor"/></svg>
+      Comenzar
+    </button>
+  </div>
+</div>
+
+<div class="main" id="mainContent" style="display:none">
+
+  <!-- SECTION 1: HERO -->
+  <section class="section active" id="section1">
+    <div class="hero-wrap">
+      <div class="cdeco tl"></div>
+      <div class="cdeco tr"></div>
+      <div class="cdeco bl"></div>
+      <div class="cdeco br"></div>
+
+      <div class="hero-monogram">
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="48" stroke="rgba(200,169,110,0.25)" stroke-width="1"/>
+          <circle cx="50" cy="50" r="38" stroke="rgba(200,169,110,0.12)" stroke-width="1"/>
+          <!-- Geometric rose compass -->
+          <path d="M50 10 L54 38 L50 32 L46 38 Z" fill="rgba(200,169,110,0.65)"/>
+          <path d="M50 90 L54 62 L50 68 L46 62 Z" fill="rgba(200,169,110,0.65)"/>
+          <path d="M10 50 L38 46 L32 50 L38 54 Z" fill="rgba(200,169,110,0.65)"/>
+          <path d="M90 50 L62 46 L68 50 L62 54 Z" fill="rgba(200,169,110,0.65)"/>
+          <path d="M50 28 C55 37 63 45 72 50 C63 55 55 63 50 72 C45 63 37 55 28 50 C37 45 45 37 50 28Z" fill="rgba(200,169,110,0.1)" stroke="rgba(200,169,110,0.38)" stroke-width="0.8"/>
+          <!-- Heart -->
+          <path d="M50 43 C50 43 43 37 40 42 C37 47 43 52 50 58 C57 52 63 47 60 42 C57 37 50 43 50 43Z"
+          <circle cx="50" cy="50" r="3.5" fill="rgba(200,169,110,0.9)"/>
+        </svg>
+      </div>
+
+      <p class="hero-eyebrow">✦ Con cariño, para ✦</p>
+      <h1 class="hero-name">Jhanely</h1>
+      <div class="hero-rule">
+        <span class="rule-line rule-l"></span>
+        <span class="rule-gem"></span>
+        <span class="rule-line rule-r"></span>
+      </div>
+      <p class="hero-sub">Un pequeño regalo lleno de sentimientos</p>
+      <button class="cta-btn" onclick="navigateTo(1)">
+        <span>Abrir mi mensaje</span>
+        <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- SECTION 2: FLOWERS -->
+  <section class="section hidden" id="section2">
+    <div class="flower-scene anim-it">
+      <!-- Tulip 1 - Rosa -->
+      <svg class="gtulip" width="46" height="128" viewBox="0 0 46 128">
+        <defs>
+          <linearGradient id="stem" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#4A7A5A"/><stop offset="100%" stop-color="#2A5A3A"/>
+          </linearGradient>
+        </defs>
+        <path d="M23 128 L23 50" stroke="url(#stem)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <path d="M23 70 Q11 60 7 74" stroke="url(#stem)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="23" cy="28" rx="12" ry="26" fill="rgba(200,80,112,0.88)"/>
+        <ellipse cx="15" cy="22" rx="8" ry="22" fill="rgba(232,137,154,0.78)"/>
+        <ellipse cx="31" cy="22" rx="8" ry="22" fill="rgba(232,137,154,0.78)"/>
+        <ellipse cx="23" cy="14" rx="6" ry="17" fill="rgba(165,50,82,0.9)"/>
+        <ellipse cx="23" cy="18" rx="3" ry="8" fill="rgba(255,180,190,0.45)"/>
+      </svg>
+      <!-- Tulip 2 - Violeta -->
+      <svg class="gtulip" width="52" height="150" viewBox="0 0 52 150">
+        <path d="M26 150 L26 55" stroke="url(#stem)" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M26 80 Q40 70 45 85" stroke="url(#stem)" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <ellipse cx="26" cy="29" rx="13" ry="28" fill="rgba(107,78,140,0.88)"/>
+        <ellipse cx="17" cy="23" rx="9" ry="24" fill="rgba(154,126,200,0.78)"/>
+        <ellipse cx="35" cy="23" rx="9" ry="24" fill="rgba(154,126,200,0.78)"/>
+        <ellipse cx="26" cy="16" rx="7" ry="19" fill="rgba(80,52,115,0.9)"/>
+        <ellipse cx="26" cy="20" rx="3.5" ry="9" fill="rgba(200,180,255,0.45)"/>
+      </svg>
+      <!-- Tulip 3 - Dorado (centro) -->
+      <svg class="gtulip" width="64" height="178" viewBox="0 0 64 178">
+        <path d="M32 178 L32 60" stroke="url(#stem)" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M32 90 Q17 78 13 94" stroke="url(#stem)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <path d="M32 90 Q47 78 51 94" stroke="url(#stem)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="32" cy="32" rx="16" ry="31" fill="rgba(200,169,110,0.88)"/>
+        <ellipse cx="21" cy="25" rx="11" ry="27" fill="rgba(230,200,140,0.82)"/>
+        <ellipse cx="43" cy="25" rx="11" ry="27" fill="rgba(230,200,140,0.82)"/>
+        <ellipse cx="32" cy="15" rx="9" ry="23" fill="rgba(165,130,65,0.9)"/>
+        <ellipse cx="32" cy="19" rx="4" ry="11" fill="rgba(255,240,180,0.45)"/>
+        <ellipse cx="32" cy="21" rx="2" ry="6" fill="rgba(255,255,220,0.65)"/>
+      </svg>
+      <!-- Tulip 4 - Teal -->
+      <svg class="gtulip" width="52" height="145" viewBox="0 0 52 145">
+        <path d="M26 145 L26 53" stroke="url(#stem)" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M26 73 Q40 63 45 78" stroke="url(#stem)" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <ellipse cx="26" cy="28" rx="13" ry="27" fill="rgba(58,191,174,0.82)"/>
+        <ellipse cx="17" cy="22" rx="9" ry="23" fill="rgba(100,220,200,0.75)"/>
+        <ellipse cx="35" cy="22" rx="9" ry="23" fill="rgba(100,220,200,0.75)"/>
+        <ellipse cx="26" cy="15" rx="7" ry="18" fill="rgba(28,148,132,0.9)"/>
+        <ellipse cx="26" cy="19" rx="3.5" ry="8" fill="rgba(180,255,245,0.45)"/>
+      </svg>
+      <!-- Tulip 5 - Rosa claro -->
+      <svg class="gtulip" width="46" height="128" viewBox="0 0 46 128">
+        <path d="M23 128 L23 50" stroke="url(#stem)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <path d="M23 67 Q11 57 7 71" stroke="url(#stem)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="23" cy="28" rx="12" ry="26" fill="rgba(200,80,112,0.82)"/>
+        <ellipse cx="15" cy="22" rx="8" ry="22" fill="rgba(232,137,154,0.72)"/>
+        <ellipse cx="31" cy="22" rx="8" ry="22" fill="rgba(232,137,154,0.72)"/>
+        <ellipse cx="23" cy="14" rx="6" ry="17" fill="rgba(165,50,82,0.88)"/>
+        <ellipse cx="23" cy="18" rx="3" ry="8" fill="rgba(255,180,190,0.42)"/>
+      </svg>
+    </div>
+
+    <div class="dark-card anim-it" style="transition-delay:0.2s">
+      <div class="card-gem tl"></div><div class="card-gem tr"></div>
+      <div class="card-gem bl"></div><div class="card-gem br"></div>
+      <p class="sec-rune">✦ Para Ti ✦</p>
+      <p class="msg-text">
+        A veces los pequeños detalles dicen más que muchas palabras<br>
+        <em>Cada una de estas representa un pequeño agradecimiento por los momentos compartidos.
+Con aprecio 🌷</em>
+      </p>
+      <p class="msg-sig">Con todo el cariño</p>
+    </div>
+    <button class="nav-btn" onclick="navigateTo(2)">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    </button>
+  </section>
+
+  <!-- SECTION 3: MESSAGE -->
+  <section class="section hidden" id="section3">
+    <div class="dark-card anim-it" style="max-width:660px">
+      <div class="card-gem tl"></div><div class="card-gem tr"></div>
+      <div class="card-gem bl"></div><div class="card-gem br"></div>
+      <p class="sec-rune">✦ Un Mensaje ✦</p>
+      <p class="msg-text">
+        Hay personas que llegan a tu vida y la iluminan de una manera que no esperabas.<br><br>
+        Tú eres una de esas personas para mí, <em>Jhanely</em>.<br><br>
+        Se nota que tienes una forma agradable de ser y de ver las cosas.<br>
+        todo en ti es <em>extraordinario</em>.
+      </p>
+      <p class="msg-sig">— Siempre ✦</p>
+    </div>
+    <button class="nav-btn" onclick="navigateTo(3)">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    </button>
+  </section>
+
+  <!-- SECTION 4: QUOTE -->
+  <section class="section hidden" id="section4">
+    <div class="quote-wrap anim-it">
+      <span class="giant-q">"</span>
+      <p class="quote-body">
+        "Eres la persona que hace que cada día sea <em>más especial</em>,
+        que convierte los momentos simples en <em>recuerdos eternos</em>,
+        que con solo existir, hace que el mundo sea <em>un lugar más hermoso</em>."
+      </p>
+      <p class="quote-attr" style="margin-top:40px;">✦ Tiene una carta especial para ti ✦</p>
+    </div>
+    <button class="nav-btn" onclick="navigateTo(4)">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    </button>
+  </section>
+
+  <!-- SECTION 5: ENVELOPE -->
+  <section class="section hidden" id="section5">
+    <div class="anim-it" style="text-align:center">
+      <p class="env-title">Una carta especial</p>
+      <p class="env-sub">Escrita desde el corazón, solo para ti</p>
+      <div class="env-container" id="envContainer" onclick="openEnvelope()">
+        <div class="env-3d">
+          <div class="env-body"></div>
+          <div class="env-inner"></div>
+          <div class="env-flap"></div>
+          <div class="env-seal">
+            <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="currentColor"/></svg>
+          </div>
+          <div class="letter-peek">
+            <p class="letter-peek-title">Para Jhanely</p>
+          </div>
+        </div>
+      </div>
+      <p class="env-hint" id="envHint">✦ Haz clic para abrir ✦</p>
+    </div>
+  </section>
+
+  <!-- SECTION 6: LETTER -->
+  <section class="section hidden" id="section6">
+    <div class="letter-wrap anim-it">
+      <h2 class="letter-head">✦ Mi Carta Para Ti ✦</h2>
+      <div class="letter-paper" id="letterContent">
+        <div class="letter-lines"></div>
+        <p class="letter-greet">Para Jhanely,</p>
+        <div class="letter-body">
+          <p>Hay momentos en la vida que no se planean, que simplemente <em>suceden</em> y te cambian para siempre. Conocerte fue uno de esos momentos.</p>
+          <p>No sé exactamente cómo explicarlo, pero desde el primer día algo en ti me llamó la atención. Tal vez fue tu forma de ser, esa que ilumina cualquier lugar. Tal vez fue tu forma de hablar, siempre con tanta <em>seguridad y gracia</em>. O quizás fue simplemente que eres <em>tú</em>, y eso ya es suficiente para que todo valga la pena.</p>
+          <p>Quiero que sepas que <em>eres especial</em>. No de la manera que se dice por decir, sino de verdad. Tienes algo que pocos tienen: la capacidad de hacer que las personas a tu alrededor se sientan importantes, valoradas, vistas.</p>
+          <p>Ojalá cada día recuerdes lo increíble que eres. Que cuando dudes de ti misma, puedas encontrar esa <em>fuerza</em> que yo veo en ti tan claramente. Que cuando el mundo se sienta pesado, recuerdes que hay personas que te admiran más de lo que imaginas.</p>
+          <p>Esta carta es pequeña, pero agradezco mucho por hablar conmigo y gracias tenemos tanto en común<em>🌻</em>. Espero que te guste este pequeño regalo y gracias por jugar roblox conmigo xdddd yuppiiiiiiii </p>
+        </div>
+        <div class="letter-close">
+          Con todo el cariño del mundo,<br>
+          <span class="lname">✦ Att: William ✦</span>
+        </div>
+      </div>
+      <div style="text-align:center">
+        
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          
+        </button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+// ── STATE ──
+let currentSection = 0;
+const audio = document.getElementById('bgMusic');
+audio.volume = 0.5;
+
+// ── INICIO: el usuario toca el botón → música garantizada ──
+function beginExperience() {
+  audio.currentTime = 0;
+  audio.play().catch(() => {});
+  const screen = document.getElementById('startScreen');
+  const main = document.getElementById('mainContent');
+  screen.classList.add('fade-out');
+  setTimeout(() => {
+    screen.style.display = 'none';
+    main.style.display = 'block';
+    animateCurrentSection();
+  }, 800);
+}
+
+// ── NAVIGATION ──
+function navigateTo(idx) {
+  const sections = document.querySelectorAll('.section');
+  sections[currentSection].classList.remove('active');
+  sections[currentSection].classList.add('hidden');
+
+  currentSection = idx;
+  sections[currentSection].classList.remove('hidden');
+  sections[currentSection].classList.add('active');
+  window.scrollTo(0, 0);
+
+  setTimeout(() => {
+    sections[currentSection].querySelectorAll('.anim-it').forEach((el, i) => {
+      setTimeout(() => el.classList.add('vis'), i * 160);
+    });
+  }, 100);
+
+  document.querySelectorAll('.pdot').forEach((d, i) => {
+    d.classList.toggle('active', i === idx);
+  });
+}
+
+function goToSection(idx) { navigateTo(idx); }
+
+// ── ENVELOPE ──
+function openEnvelope() {
+  const c = document.getElementById('envContainer');
+  if (!c.classList.contains('open')) {
+    c.classList.add('open');
+    document.getElementById('envHint').textContent = '✦ ¡Una carta para ti! ✦';
+    setTimeout(() => navigateTo(5), 1400);
+  }
+}
+
+// ── DOWNLOAD LETTER (PDF mejorado) ──
+function downloadLetter() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const W = doc.internal.pageSize.getWidth();
+  const H = doc.internal.pageSize.getHeight();
+
+  // Fondo oscuro degradado simulado
+  doc.setFillColor(8, 5, 9);
+  doc.rect(0, 0, W, H, 'F');
+
+  // Franja superior de colores
+  const colorStripes = [[107,78,140],[200,80,112],[200,169,110],[58,191,174],[200,169,110],[200,80,112],[107,78,140]];
+  const sw = W / colorStripes.length;
+  colorStripes.forEach((c, i) => {
+    doc.setFillColor(...c);
+    doc.rect(i * sw, 0, sw + 0.5, 4, 'F');
+  });
+
+  // Marco exterior
+  doc.setDrawColor(200, 169, 110);
+  doc.setLineWidth(0.9);
+  doc.rect(10, 8, W - 20, H - 16);
+
+  // Marco interior
+  doc.setLineWidth(0.3);
+  doc.rect(14, 12, W - 28, H - 24);
+
+  // Gems en esquinas
+  doc.setFillColor(200, 169, 110);
+  [[10,8],[W-10,8],[10,H-8],[W-10,H-8]].forEach(([gx,gy]) => {
+    doc.rect(gx-2, gy-2, 4, 4, 'F');
+  });
+
+  // Línea decorativa horizontal superior
+  doc.setDrawColor(200, 169, 110);
+  doc.setLineWidth(0.4);
+  doc.line(25, 36, W - 25, 36);
+
+  // Título
+  doc.setFont('helvetica', 'bolditalic');
+  doc.setFontSize(24);
+  doc.setTextColor(200, 169, 110);
+  doc.text('Para Jhanely', W / 2, 30, { align: 'center' });
+
+  // Subtítulo
+  doc.setFont('helvetica', 'italic');
+  doc.setFontSize(11);
+  doc.setTextColor(232, 137, 154);
+  doc.text('Con todo el amor del mundo', W / 2, 44, { align: 'center' });
+
+  // Separador ornamental
+  doc.setDrawColor(200, 169, 110);
+  doc.setLineWidth(0.3);
+  doc.line(25, 48, W - 25, 48);
+
+  // Saludo
+  doc.setFont('helvetica', 'bolditalic');
+  doc.setFontSize(15);
+  doc.setTextColor(200, 80, 112);
+  doc.text('Mi querida Jhanely,', 22, 62);
+
+  // Cuerpo
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  doc.setTextColor(235, 225, 248);
+  const lineH = 7;
+  const margin = 22;
+  const textW = W - margin * 2;
+
+  const paragraphs = [
+    'Hay momentos en la vida que no se planean, que simplemente suceden y te cambian para siempre. Conocerte fue uno de esos momentos.',
+    'No sé exactamente cómo explicarlo, pero desde el primer día algo en ti me llamó la atención. Tal vez fue tu forma de ser, esa que ilumina cualquier lugar. Tal vez fue tu forma de hablar, siempre con tanta seguridad y gracia. O quizás fue simplemente que eres tú, y eso ya es suficiente para que todo valga la pena.',
+    'Quiero que sepas que eres especial. No de la manera que se dice por decir, sino de verdad. Tienes algo que pocos tienen: la capacidad de hacer que las personas a tu alrededor se sientan importantes, valoradas, vistas.',
+    'Ojalá cada día recuerdes lo increíble que eres. Que cuando dudes de ti misma, puedas encontrar esa fuerza que yo veo en ti tan claramente. Que cuando el mundo se sienta pesado, recuerdes que hay personas que te admiran más de lo que imaginas.',
+    'Esta carta es pequeña, pero el sentimiento detrás de ella es enorme. Espero que te llegue al corazón como tú has llegado al mío.'
+  ];
+
+  let y = 74;
+  paragraphs.forEach(para => {
+    const lines = doc.splitTextToSize(para, textW);
+    doc.text(lines, margin, y);
+    y += lines.length * lineH + 6;
+  });
+
+  // Cierre
+  y += 8;
+  doc.setDrawColor(200, 169, 110);
+  doc.setLineWidth(0.3);
+  doc.line(W - 85, y - 2, W - 20, y - 2);
+
+  doc.setFont('helvetica', 'italic');
+  doc.setFontSize(12);
+  doc.setTextColor(195, 178, 255);
+  doc.text('Con todo el cariño del mundo,', W - 20, y + 7, { align: 'right' });
+
+  doc.setFont('helvetica', 'bolditalic');
+  doc.setFontSize(18);
+  doc.setTextColor(200, 169, 110);
+  doc.text('✦ Para Siempre ✦', W - 20, y + 18, { align: 'right' });
+
+  // Pie de página
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.setTextColor(100, 88, 130);
+  const today = new Date().toLocaleDateString('es-ES', { year:'numeric', month:'long', day:'numeric' });
+  doc.text(today, W / 2, H - 12, { align: 'center' });
+
+  doc.save('Carta_Para_Jhanely.pdf');
+}
+
+// ── STARFIELD (canvas animado) ──
+function initCanvas() {
+  const canvas = document.getElementById('bgCanvas');
+  const ctx = canvas.getContext('2d');
+  let stars = [], shootingStars = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    createStars();
+  }
+
+  function createStars() {
+    stars = [];
+    const count = Math.floor((canvas.width * canvas.height) / 2800);
+    for (let i = 0; i < count; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.6 + 0.15,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.006 + 0.001,
+        hue: Math.random() > 0.8 ? 320 : 240 // mix of white/pink stars
+      });
+    }
+  }
+
+  function spawnShooting() {
+    if (Math.random() < 0.003) {
+      shootingStars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height * 0.4,
+        len: Math.random() * 80 + 40,
+        speed: Math.random() * 6 + 4,
+        opacity: 1,
+        angle: Math.PI / 4
+      });
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Stars
+    stars.forEach(s => {
+      s.phase += s.speed;
+      const a = (Math.sin(s.phase) + 1) / 2 * 0.85 + 0.08;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = s.hue === 320
+        ? `rgba(245,200,220,${a})`
+        : `rgba(245,238,255,${a})`;
+      ctx.fill();
+    });
+
+    // Shooting stars
+    spawnShooting();
+    shootingStars = shootingStars.filter(s => s.opacity > 0);
+    shootingStars.forEach(s => {
+      const grad = ctx.createLinearGradient(s.x, s.y, s.x + Math.cos(s.angle)*s.len, s.y + Math.sin(s.angle)*s.len);
+      grad.addColorStop(0, `rgba(245,238,255,${s.opacity})`);
+      grad.addColorStop(1, 'rgba(245,238,255,0)');
+      ctx.beginPath();
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.5;
+      ctx.moveTo(s.x, s.y);
+      ctx.lineTo(s.x + Math.cos(s.angle)*s.len, s.y + Math.sin(s.angle)*s.len);
+      ctx.stroke();
+      s.x += Math.cos(s.angle) * s.speed;
+      s.y += Math.sin(s.angle) * s.speed;
+      s.opacity -= 0.012;
+    });
+
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  draw();
+}
+
+// ── PARTICLES ──
+function initParticles() {
+  const container = document.getElementById('particles');
+  const types = [
+    { color:'rgba(200,169,110,0.7)', size:3 },
+    { color:'rgba(200,80,112,0.6)', size:2.5 },
+    { color:'rgba(107,78,140,0.55)', size:2 },
+    { color:'rgba(58,191,174,0.5)', size:2 },
+    { color:'rgba(245,238,255,0.4)', size:1.5 },
+  ];
+  for (let i = 0; i < 45; i++) {
+    const t = types[Math.floor(Math.random() * types.length)];
+    const el = document.createElement('div');
+    el.className = 'particle';
+    el.style.cssText = `
+      left:${Math.random()*100}%;
+      width:${t.size}px;height:${t.size}px;
+      background:${t.color};
+      animation-duration:${Math.random()*22+14}s;
+      animation-delay:${Math.random()*-35}s;
+      box-shadow:0 0 ${t.size*2}px ${t.color};
+    `;
+    container.appendChild(el);
+  }
+}
+
+// ── ANIMATE ──
+function animateCurrentSection() {
+  const section = document.querySelectorAll('.section')[currentSection];
+  section.querySelectorAll('.anim-it').forEach((el, i) => {
+    setTimeout(() => el.classList.add('vis'), i * 160 + 200);
+  });
+}
+
+// ── INIT ──
+window.addEventListener('load', () => {
+  initCanvas();
+  initParticles();
+});
+</script>
+</body>
+</html>
